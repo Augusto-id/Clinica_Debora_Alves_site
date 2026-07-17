@@ -1,0 +1,12 @@
+{
+  "redirects": [
+    { "source": "/index.html", "destination": "/", "permanent": true },
+    { "source": "/about.html", "destination": "/sobre", "permanent": true },
+    { "source": "/procedures.html", "destination": "/procedimentos", "permanent": true },
+    { "source": "/contact.html", "destination": "/contato", "permanent": true },
+    { "source": "/obrigado.html", "destination": "/obrigado", "permanent": true }
+  ],
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
