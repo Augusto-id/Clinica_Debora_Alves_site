@@ -1,58 +1,47 @@
-import { useMemo, useState } from 'react'
-import { CtaSection, PageHero, ServiceCard } from '../components/UI'
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { Abertura, Convite, TambemFazemos } from '../components/UI'
 import { procedures } from '../data'
 
-const filters = [
-  { key: 'todos', label: 'Todos' },
-  { key: 'facial', label: 'Faciais' },
-  { key: 'corporal', label: 'Corporais' },
-  { key: 'depilacao', label: 'Depilação' },
+const filtros = [
+  ['todos', 'Todos'],
+  ['facial', 'Rosto'],
+  ['corporal', 'Corpo'],
+  ['depilacao', 'Depilação'],
 ]
 
 export default function Procedures() {
-  const [filter, setFilter] = useState('todos')
-  const filtered = useMemo(
-    () => filter === 'todos' ? procedures : procedures.filter((item) => item.category === filter),
-    [filter],
-  )
+  const [filtro, setFiltro] = useState('todos')
+  const lista = procedures.filter((p) => filtro === 'todos' || p.category === filtro)
 
   return (
     <>
-      <PageHero
-        eyebrow="Procedimentos"
-        title={<>Ciência, técnica e cuidado<br /><em>em harmonia.</em></>}
-        text="Conheça os nossos tratamentos e encontre novas formas de cuidar da pele, do corpo e da sua autoestima."
-      />
+      <Abertura titulo="O que fazemos na clínica">
+        Conheça os tratamentos. A indicação certa para você sai da avaliação, feita sempre de forma individual.
+      </Abertura>
 
-      <section className="section-pad procedures-section">
-        <div className="container">
-          <div className="filter-bar" role="group" aria-label="Filtrar procedimentos">
-            {filters.map((item) => (
-              <button
-                key={item.key}
-                type="button"
-                className={filter === item.key ? 'filter-button filter-button--active' : 'filter-button'}
-                onClick={() => setFilter(item.key)}
-                aria-pressed={filter === item.key}
-              >
-                {item.label}
-              </button>
+      <section className="catalogo">
+        <div className="largura">
+          <div className="filtros" role="group" aria-label="Filtrar procedimentos">
+            {filtros.map(([k, n]) => (
+              <button key={k} type="button" aria-pressed={filtro === k} onClick={() => setFiltro(k)}>{n}</button>
             ))}
           </div>
-          <div className="service-grid">
-            {filtered.map((procedure) => <ServiceCard key={procedure.slug} procedure={procedure} />)}
+          <div className="cartoes">
+            {lista.map((p, i) => (
+              <article className="cartao" key={`${filtro}-${p.slug}`} style={{ '--n': i }}>
+                <figure><img src={p.image} alt="" loading={i > 2 ? 'lazy' : undefined} /></figure>
+                <h2>{p.title}</h2>
+                <p>{p.description}</p>
+                <Link className="ligacao" to={`/contato?procedimento=${p.slug}`} aria-label={`Quero saber mais sobre ${p.title}`}>Quero saber mais</Link>
+              </article>
+            ))}
           </div>
+          <TambemFazemos />
         </div>
       </section>
 
-      <section className="consultation-note">
-        <div className="container consultation-note__inner">
-          <span>Importante</span>
-          <p>A indicação de cada procedimento depende de avaliação profissional individual. Entre em contato para conversarmos sobre suas necessidades.</p>
-        </div>
-      </section>
-
-      <CtaSection />
+      <Convite />
     </>
   )
 }

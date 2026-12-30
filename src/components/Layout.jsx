@@ -1,184 +1,112 @@
 import { useEffect, useState } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
-import {
-  ArrowUpRight,
-  MapPin,
-  Menu,
-  Phone,
-  X,
-} from 'lucide-react'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { contact } from '../data'
-import { FacebookIcon, InstagramIcon } from './SocialIcons'
+import { useSurgir } from '../movimento'
+import { FacebookIcon, InstagramIcon, WhatsAppIcon } from './SocialIcons'
 
 const links = [
   { to: '/', label: 'Início' },
-  { to: '/sobre', label: 'Sobre' },
   { to: '/procedimentos', label: 'Procedimentos' },
+  { to: '/sobre', label: 'A clínica' },
   { to: '/contato', label: 'Contato' },
 ]
 
 function Header() {
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
-  const location = useLocation()
+  const [aberto, setAberto] = useState(false)
+  const [rolou, setRolou] = useState(false)
+  const { pathname } = useLocation()
+
+  useEffect(() => setAberto(false), [pathname])
 
   useEffect(() => {
-    setMenuOpen(false)
-  }, [location.pathname])
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20)
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    const ver = () => setRolou(window.scrollY > 12)
+    ver()
+    window.addEventListener('scroll', ver, { passive: true })
+    return () => window.removeEventListener('scroll', ver)
   }, [])
 
   useEffect(() => {
-    document.body.classList.toggle('menu-open', menuOpen)
-    return () => document.body.classList.remove('menu-open')
-  }, [menuOpen])
+    document.body.classList.toggle('travado', aberto)
+    const sair = (e) => e.key === 'Escape' && setAberto(false)
+    window.addEventListener('keydown', sair)
+    return () => {
+      document.body.classList.remove('travado')
+      window.removeEventListener('keydown', sair)
+    }
+  }, [aberto])
+
+  const nav = links.map((l) => (
+    <NavLink key={l.to} to={l.to} end={l.to === '/'}>{l.label}</NavLink>
+  ))
 
   return (
-    <>
-      <div className="topbar">
-        <div className="container topbar__inner">
-          <span><MapPin size={14} /> Formiga, Minas Gerais</span>
-          <a href={contact.phoneHref}><Phone size={14} /> {contact.phoneDisplay}</a>
-        </div>
+    <header className={`topo ${rolou || aberto ? 'topo--cheio' : ''}`}>
+      <div className="largura topo__linha">
+        <Link className="marca" to="/" aria-label="Débora Alves Centro Estética, início">
+          Débora Alves <small>Centro Estética</small>
+        </Link>
+        <nav className="topo__nav" aria-label="Principal">{nav}</nav>
+        <a className="botao botao--menor topo__agendar" href={contact.whatsapp} target="_blank" rel="noreferrer">Agendar avaliação</a>
+        <button
+          className={`abre-menu ${aberto ? 'abre-menu--x' : ''}`}
+          type="button"
+          aria-label={aberto ? 'Fechar menu' : 'Abrir menu'}
+          aria-expanded={aberto}
+          aria-controls="menu-celular"
+          onClick={() => setAberto((v) => !v)}
+        >
+          <i /><i />
+        </button>
       </div>
-
-      <header className={`site-header ${scrolled ? 'site-header--scrolled' : ''}`}>
-        <div className="container site-header__inner">
-          <NavLink className="brand" to="/" aria-label="Débora Alves Centro Estética — início">
-            <span className="brand__name">Débora Alves</span>
-            <span className="brand__tagline">Centro Estética</span>
-          </NavLink>
-
-          <nav className="desktop-nav" aria-label="Navegação principal">
-            {links.map((link) => (
-              <NavLink
-                key={link.to}
-                to={link.to}
-                end={link.to === '/'}
-                className={({ isActive }) => (isActive ? 'nav-link nav-link--active' : 'nav-link')}
-              >
-                {link.label}
-              </NavLink>
-            ))}
-          </nav>
-
-          <div className="site-header__actions">
-            <NavLink className="button button--small button--primary desktop-cta" to="/contato">
-              Agendar avaliação
-            </NavLink>
-            <button
-              className="menu-toggle"
-              type="button"
-              aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'}
-              aria-expanded={menuOpen}
-              aria-controls="mobile-navigation"
-              onClick={() => setMenuOpen((open) => !open)}
-            >
-              {menuOpen ? <X /> : <Menu />}
-            </button>
-          </div>
-        </div>
-
-        <div id="mobile-navigation" className={`mobile-nav ${menuOpen ? 'mobile-nav--open' : ''}`}>
-          <nav className="container mobile-nav__inner" aria-label="Navegação móvel">
-            {links.map((link, index) => (
-              <NavLink
-                key={link.to}
-                to={link.to}
-                end={link.to === '/'}
-                className={({ isActive }) => (isActive ? 'mobile-link mobile-link--active' : 'mobile-link')}
-              >
-                <span>0{index + 1}</span> {link.label}
-              </NavLink>
-            ))}
-            <NavLink className="button button--primary mobile-nav__cta" to="/contato">
-              Agendar avaliação <ArrowUpRight size={18} />
-            </NavLink>
-          </nav>
-        </div>
-      </header>
-    </>
+      <nav id="menu-celular" className={`menu ${aberto ? 'menu--aberto' : ''}`} aria-label="Menu" inert={!aberto}>
+        {nav}
+        <a className="botao" href={contact.whatsapp} target="_blank" rel="noreferrer"><WhatsAppIcon size={20} /> Agendar avaliação</a>
+      </nav>
+    </header>
   )
 }
 
 function Footer() {
   return (
-    <footer className="site-footer">
-      <div className="container site-footer__grid">
-        <div className="site-footer__about">
-          <div className="brand brand--footer">
-            <span className="brand__name">Débora Alves</span>
-            <span className="brand__tagline">Centro Estética</span>
-          </div>
-          <p>Beleza com propósito, técnica e um cuidado que respeita a sua individualidade.</p>
-          <div className="social-links">
-            <a href={contact.instagram} target="_blank" rel="noreferrer" aria-label="Instagram">
-              <InstagramIcon size={19} />
-            </a>
-            <a href={contact.facebook} target="_blank" rel="noreferrer" aria-label="Facebook">
-              <FacebookIcon size={19} />
-            </a>
-          </div>
-        </div>
-
-        <div>
-          <h2 className="footer-title">Navegue</h2>
-          <div className="footer-links">
-            {links.map((link) => <NavLink key={link.to} to={link.to}>{link.label}</NavLink>)}
-          </div>
-        </div>
-
-        <div>
-          <h2 className="footer-title">Atendimento</h2>
-          <div className="footer-contact">
-            <a href={contact.phoneHref}>{contact.phoneDisplay}</a>
-            <a href={`mailto:${contact.email}`}>{contact.email}</a>
-            <p>{contact.address}</p>
-          </div>
-        </div>
-
-        <div>
-          <h2 className="footer-title">Horários</h2>
-          <div className="footer-hours">
-            <p><span>Segunda a sexta</span><strong>9h às 19h</strong></p>
-            <p><span>Sábados</span><strong>9h às 15h</strong></p>
-          </div>
+    <footer className="rodape">
+      <div className="largura rodape__grade">
+        <p className="marca marca--rodape">Débora Alves <small>Centro Estética</small></p>
+        <address>
+          <a href={contact.mapa} target="_blank" rel="noreferrer">R. Dr. Newton Pires, 251<br />Centro, Formiga-MG</a>
+        </address>
+        <p>Segunda a sexta, 9h às 19h<br />Sábado, 9h às 15h</p>
+        <p>
+          <a href={contact.phoneHref}>{contact.phoneDisplay}</a><br />
+          <a href={`mailto:${contact.email}`}>{contact.email}</a>
+        </p>
+        <div className="rodape__redes">
+          <a href={contact.instagram} target="_blank" rel="noreferrer" aria-label="Instagram"><InstagramIcon size={21} /></a>
+          <a href={contact.facebook} target="_blank" rel="noreferrer" aria-label="Facebook"><FacebookIcon size={21} /></a>
         </div>
       </div>
-
-      <div className="container site-footer__bottom">
-        <p>© {new Date().getFullYear()} Débora Alves Centro Estética.</p>
-        <p>CNPJ 54.406.356/0001-59</p>
-        <p>Feito por Augusto.OC</p>
+      <div className="largura rodape__fim">
+        <span>© {new Date().getFullYear()} Débora Alves Centro Estética. CNPJ 54.406.356/0001-59</span>
+        <span>Site feito por <a href="https://www.instagram.com/augusto.webstudio/" target="_blank" rel="noreferrer">Augusto Web Studio</a></span>
       </div>
     </footer>
   )
 }
 
 export default function Layout() {
+  const { pathname } = useLocation()
+  useSurgir(pathname)
+
   return (
-    <div className="app-shell">
-      <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>
+    <>
+      <a className="pular" href="#conteudo">Pular para o conteúdo</a>
       <Header />
-      <main id="conteudo">
+      <main id="conteudo" key={pathname} className="pagina">
         <Outlet />
       </main>
       <Footer />
-      <a
-        className="whatsapp-button"
-        href={contact.whatsapp}
-        target="_blank"
-        rel="noreferrer"
-        aria-label="Conversar pelo WhatsApp"
-      >
-        <Phone size={22} />
-        <span>Fale conosco</span>
+      <a className="zap" href={contact.whatsapp} target="_blank" rel="noreferrer" aria-label="Conversar pelo WhatsApp">
+        <WhatsAppIcon size={28} />
       </a>
-    </div>
+    </>
   )
 }

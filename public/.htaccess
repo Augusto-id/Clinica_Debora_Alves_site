@@ -1,0 +1,17 @@
+# O site e uma pagina so (React): /sobre, /procedimentos etc. nao existem como arquivo,
+# entao o servidor precisa entregar o index.html. Pagina nova no App.jsx: incluir na lista abaixo.
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteBase /
+
+# enderecos antigos
+RewriteRule ^about\.html$ /sobre [R=301,L]
+RewriteRule ^procedures\.html$ /procedimentos [R=301,L]
+RewriteRule ^contact\.html$ /contato [R=301,L]
+RewriteRule ^obrigado\.html$ /obrigado [R=301,L]
+
+RewriteRule ^(sobre|procedimentos|contato|obrigado)/?$ /index.html [L]
+</IfModule>
+
+# qualquer outro endereco: mostra o "pagina nao encontrada" do proprio site
+ErrorDocument 404 /index.html
