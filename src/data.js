@@ -22,7 +22,7 @@ export const procedures = [
     title: 'Preenchimento Labial',
     category: 'facial',
     label: 'Facial',
-    image: '/img/labial.webp',
+    image: '/img/labio.webp',
     description:
       'Volume e contorno na medida certa, respeitando o formato dos seus lábios, sem exageros.',
   },
@@ -58,7 +58,7 @@ export const procedures = [
     title: 'Harmonização Corporal',
     category: 'corporal',
     label: 'Corporal',
-    image: '/img/sala-1.webp',
+    image: '/img/harmonizacao.webp',
     description:
       'Protocolo não invasivo e planejado para realçar o contorno corporal de acordo com os seus objetivos.',
   },
