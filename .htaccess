@@ -1,0 +1,24 @@
+# A Hostinger copia este repositorio como esta, sem rodar o "npm run build".
+# Por isso o site pronto fica na pasta dist/, que vai junto no git, e estas regras servem essa pasta.
+# Depois de mudar algo em src/ ou public/: npm run build, commit e push.
+RewriteEngine On
+RewriteBase /
+
+RewriteRule ^dist/ - [L]
+RewriteRule ^\.git - [F,L]
+
+# enderecos antigos
+RewriteRule ^about\.html$ /sobre [R=301,L]
+RewriteRule ^procedures\.html$ /procedimentos [R=301,L]
+RewriteRule ^contact\.html$ /contato [R=301,L]
+RewriteRule ^obrigado\.html$ /obrigado [R=301,L]
+
+# paginas do site (pagina nova no App.jsx: incluir aqui)
+RewriteRule ^(index\.html)?$ dist/index.html [L]
+RewriteRule ^(sobre|procedimentos|contato|obrigado)/?$ dist/index.html [L]
+
+# arquivos do site
+RewriteRule ^(assets|img|fonte|optimized)/(.+)$ dist/$1/$2 [L]
+RewriteRule ^(favicon\.svg|service-[^/]+\.jpeg)$ dist/$1 [L]
+
+ErrorDocument 404 /index.html
